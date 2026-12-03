@@ -30,7 +30,7 @@ label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ====== 1) PEGUE AQUÍ SUS DATOS DE SUPABASE (Project Settings > API) ====== */
-const SB_URL='https://xyrahzpberxgyxdbhnvs.supabase.co', SB_KEY='sb_publishable_HzEj7LZbI7i_aOPqI5d3SQ_FriTedUn';
+const SB_URL='PEGUE_AQUI_SU_PROJECT_URL', SB_KEY='PEGUE_AQUI_SU_ANON_O_PUBLISHABLE_KEY';
 /* ========================================================================= */
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),fm=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0),
@@ -58,8 +58,8 @@ function loginView(){$('#nv').innerHTML='';$('#hb').innerHTML='';$('#m').innerHT
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(error)return alert('No se pudo ingresar: '+error.message);boot()}
 async function logout(){await sb.auth.signOut();ME=null;loginView()}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
-const{data:p}=await sb.from('perfiles').select().eq('user_id',session.user.id).maybeSingle();$('#hb').innerHTML='<button class="b s" onclick="window.print()">🖨</button> <button class="b s" onclick="logout()">Salir</button>';
-if(!p){$('#m').innerHTML='<div class="c">Su usuario aún no tiene un rol asignado. Pida al administrador que lo configure.</div>';return}
+const{data:p,error:pe}=await sb.from('perfiles').select().eq('user_id',session.user.id).maybeSingle();$('#hb').innerHTML='<button class="b s" onclick="window.print()">🖨</button> <button class="b s" onclick="logout()">Salir</button>';
+if(!p){$('#m').innerHTML='<div class="c">Su usuario aún no tiene un rol asignado.<br><span class="mu">Correo: '+esc(session.user.email)+'<br>ID de usuario: '+session.user.id+(pe?'<br>Error de Supabase: '+esc(pe.message):'<br>Sin error: no existe una fila en perfiles con este ID.')+'</span></div>';return}
 ME=p;if(p.rol=='socio'){tab='rep';rs=p.socio_id}else tab='panel';await load()}
 async function load(){$('#st').textContent='Actualizando…';const[c,s,k,m]=await Promise.all([sb.from('config').select().maybeSingle(),sb.from('socios').select().order('id'),sb.from('creditos').select().order('id'),sb.from('movimientos').select().order('id')]);
 const e=[c,s,k,m].find(x=>x.error);if(e){$('#st').textContent='Error';return alert(e.error.message)}const d=c.data;
